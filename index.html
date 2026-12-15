@@ -1,356 +1,398 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101b35">
-  <title>Meu Financeiro</title>
-  <style>
-    :root {
-      --navy:#101b35; --navy-2:#182746; --green:#16a779; --green-soft:#e8f7f1;
-      --bg:#f3f5f9; --card:#fff; --text:#17233b; --muted:#8290a5;
-      --line:#e8edf3; --red:#dc626c; --shadow:0 12px 32px rgba(20,35,62,.07);
-      --radius:20px; --btn-h:46px;
-    }
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-    button,input,select{font:inherit}
-    button{cursor:pointer}
-    .app{max-width:1120px;margin:auto;min-height:100vh;padding:0 22px 105px}
-    header{display:flex;align-items:center;justify-content:space-between;padding:26px 0 22px}
-    .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;letter-spacing:-.4px}
-    .brand-mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#20c18b,#087d65);display:grid;place-items:center;color:white;font-size:21px;box-shadow:0 7px 18px #16a77935}
-    .header-right{display:flex;align-items:center;gap:10px}
-    .month-pill{border:1px solid var(--line);background:#fff;border-radius:13px;padding:10px 13px;color:var(--muted);font-size:13px;font-weight:650}
-    .hero{background:linear-gradient(120deg,var(--navy),#1b3155);border-radius:26px;color:white;padding:28px 30px;position:relative;overflow:hidden;box-shadow:0 18px 35px #101b3526}
-    .hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff13;border-radius:50%;right:-70px;top:-120px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff05}
-    .hero-top{position:relative;z-index:1;color:#b8c5d9;font-size:13px;font-weight:600}
-    .hero-value{position:relative;z-index:1;font-size:clamp(32px,6vw,43px);font-weight:800;letter-spacing:-1.6px;margin:9px 0 24px}
-    .hero-bottom{display:flex;gap:28px;position:relative;z-index:1;flex-wrap:wrap}
-    .hero-stat{display:flex;align-items:center;gap:9px;color:#d4deec;font-size:13px}
-    .dot{width:9px;height:9px;border-radius:50%;background:#23c58e}
-    .dot.pale{background:#8fa4c4}
-    .hero-stat strong{display:block;color:white;font-size:15px;margin-top:3px}
-    .section-head{display:flex;align-items:center;justify-content:space-between;margin:29px 0 15px;gap:12px}
-    h2{font-size:18px;margin:0;letter-spacing:-.35px}
-    .muted{color:var(--muted);font-size:13px}
-    .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-    .summary-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 15px #15254205}
-    .summary-label{font-size:12px;color:var(--muted);font-weight:650}
-    .summary-value{font-size:21px;font-weight:800;margin-top:9px;letter-spacing:-.5px}
-    .summary-icon{width:34px;height:34px;border-radius:11px;background:#eef2f8;display:grid;place-items:center;margin-bottom:14px;font-size:16px}
-    .summary-card.green .summary-icon{background:var(--green-soft);color:var(--green)}
-    .summary-card.red .summary-icon{background:#fff0f1;color:var(--red)}
-    .toolbar{display:flex;gap:10px;align-items:center}
-    .btn{height:var(--btn-h);min-width:var(--btn-h);padding:0 17px;border:0;border-radius:14px;background:#edf1f6;color:#43516a;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s ease}
-    .btn:hover{transform:translateY(-1px);filter:brightness(.98)}
-    .btn.primary{background:var(--green);color:white;box-shadow:0 6px 14px #16a7792b}
-    .btn.dark{background:var(--navy);color:white}
-    .btn.ghost{background:white;border:1px solid var(--line)}
-    .btn.danger{background:#fff0f1;color:var(--red)}
-    .btn.small{height:36px;min-width:36px;padding:0 11px;border-radius:11px}
-    .filters{display:flex;gap:8px;overflow:auto;padding-bottom:4px}
-    .filter{height:38px;border:1px solid var(--line);background:white;color:var(--muted);padding:0 15px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
-    .filter.active{background:var(--navy);border-color:var(--navy);color:white}
-    .content-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
-    .panel{background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 15px #15254205}
-    .bill-list{padding:5px 18px}
-    .bill{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;gap:13px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
-    .bill:last-child{border-bottom:0}
-    .bill-icon{width:42px;height:42px;border-radius:14px;background:#f0f3f8;display:grid;place-items:center;font-size:18px}
-    .bill-name{font-weight:750;font-size:14px;overflow-wrap:anywhere}
-    .bill-meta{font-size:11px;color:var(--muted);margin-top:5px}
-    .bill-amount{text-align:right;font-size:14px;font-weight:800;white-space:nowrap}
-    .status{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:750;padding:6px 9px;border-radius:20px;margin-top:6px}
-    .status.paid{background:var(--green-soft);color:#13845f}
-    .status.pending{background:#fff5e7;color:#b7791f}
-    .bill-actions{display:flex;gap:6px}
-    .check-btn{width:34px;height:34px;border:1.5px solid #d6dee8;border-radius:11px;background:white;color:white;display:grid;place-items:center;font-weight:900}
-    .check-btn.checked{background:var(--green);border-color:var(--green)}
-    .side-panel{padding:20px}
-    .side-panel h3{font-size:14px;margin:0 0 16px}
-    .progress-track{height:9px;background:#edf1f5;border-radius:20px;overflow:hidden;margin:10px 0}
-    .progress-fill{height:100%;background:linear-gradient(90deg,#16a779,#55d2a5);border-radius:20px;width:0}
-    .side-row{display:flex;justify-content:space-between;font-size:12px;margin-top:12px}
-    .side-row span{color:var(--muted)}
-    .empty{text-align:center;padding:42px 15px;color:var(--muted);font-size:13px}
-    .empty-icon{font-size:30px;margin-bottom:10px}
-    .bottom-nav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px}
-    .nav-btn{height:48px;min-width:115px;border:0;background:transparent;border-radius:14px;color:var(--muted);font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;gap:8px}
-    .nav-btn.active{background:var(--green-soft);color:#11845f}
-    .modal-backdrop{position:fixed;inset:0;background:#0b1428a8;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}
-    .modal-backdrop.open{display:flex}
-    .modal{width:min(100%,480px);background:white;border-radius:24px;padding:24px;max-height:92vh;overflow:auto;box-shadow:0 25px 70px #0003}
-    .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-    .modal-head h2{font-size:19px}
-    .close{border:0;background:#f0f3f7;width:36px;height:36px;border-radius:12px;font-size:20px;color:#64748b}
-    .field{margin-bottom:15px}
-    .field label{display:block;font-size:12px;font-weight:750;color:#526078;margin-bottom:7px}
-    .field input,.field select{width:100%;height:47px;border:1px solid #dfe5ed;border-radius:13px;padding:0 13px;background:white;color:var(--text);outline:none}
-    .field input:focus,.field select:focus{border-color:var(--green);box-shadow:0 0 0 3px #16a77918}
-    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .modal-actions{display:flex;gap:9px;margin-top:22px}
-    .modal-actions .btn{flex:1}
-    .hidden{display:none!important}
-    @media(max-width:760px){
-      .app{padding:0 15px 100px}
-      header{padding:19px 0}
-      .hero{padding:23px 21px;border-radius:22px}
-      .summary-grid{gap:9px}
-      .summary-card{padding:13px;border-radius:16px}
-      .summary-value{font-size:17px}
-      .summary-label{font-size:10px}
-      .summary-icon{margin-bottom:10px;width:30px;height:30px}
-      .content-grid{grid-template-columns:1fr}
-      .bill-list{padding:3px 13px}
-      .bill{grid-template-columns:37px minmax(0,1fr) auto;gap:9px}
-      .bill-icon{width:37px;height:37px}
-      .bill-actions{grid-column:2/4;justify-content:flex-end;margin-top:-3px}
-      .bill-amount{grid-column:3;grid-row:1}
-      .bill-info{grid-column:2;grid-row:1}
-      .section-head{margin-top:24px}
-      .month-pill{font-size:11px;padding:9px}
-      .brand{font-size:17px}
-      .brand-mark{width:38px;height:38px}
-      .nav-btn{min-width:0;flex:1}
-    }
-    @media(max-width:390px){.summary-value{font-size:15px}.hero-bottom{gap:17px}.btn{padding:0 12px}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142D3A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Financeiro">
+<title>Meu Financeiro</title>
+
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:#f3f5f7;
+  color:#172b36;
+  font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+}
+header {
+  background:#142d3a;
+  color:white;
+  padding:25px 20px;
+  border-radius:0 0 22px 22px;
+}
+header h1 { margin:0 0 5px; font-size:24px; }
+header p { margin:0; color:#c2d4dc; font-size:13px; }
+main { padding:16px; max-width:650px; margin:auto; }
+.summary {
+  background:#fff;
+  padding:17px;
+  border-radius:16px;
+  margin-bottom:12px;
+  box-shadow:0 2px 8px #00000008;
+}
+.summary small { color:#667780; }
+.total { font-size:28px; font-weight:750; margin:7px 0; }
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.stat { background:#fff; padding:15px; border-radius:14px; }
+.stat strong { display:block; font-size:19px; margin-top:7px; }
+.green { color:#16865a; }
+.orange { color:#c47b18; }
+.month {
+  display:flex; align-items:center; justify-content:space-between;
+  margin:22px 0 15px;
+}
+.month button {
+  background:#e3e9ed; color:#142d3a;
+  border:0; border-radius:9px; padding:9px 13px;
+}
+.primary {
+  width:100%; padding:15px; border:0;
+  border-radius:12px; background:#142d3a;
+  color:white; font-size:16px; font-weight:650;
+  margin:12px 0;
+}
+.item {
+  background:white; border-radius:14px;
+  padding:15px; margin-bottom:10px;
+  display:flex; gap:10px; align-items:center;
+}
+.item input[type=checkbox] {
+  width:22px; height:22px; accent-color:#16865a;
+}
+.details { flex:1; min-width:0; }
+.details strong { display:block; }
+.details small { color:#75838a; display:block; margin-top:5px; }
+.price { text-align:right; font-weight:700; white-space:nowrap; }
+.paid { opacity:.58; }
+.paid .details strong { text-decoration:line-through; }
+.actions { display:flex; gap:5px; margin-top:7px; }
+.actions button {
+  border:0; background:#edf1f3; padding:6px 9px;
+  border-radius:7px; color:#344a55;
+}
+form {
+  background:white; padding:18px; border-radius:16px;
+  display:none; margin-bottom:15px;
+}
+form h3 { margin-top:0; }
+label { display:block; font-size:13px; margin:12px 0 5px; }
+input, select {
+  width:100%; padding:12px; border:1px solid #dce2e6;
+  border-radius:9px; font-size:16px; background:white;
+}
+.form-buttons { display:flex; gap:8px; }
+.form-buttons button { flex:1; }
+.secondary {
+  background:#e9eef1; color:#142d3a;
+  border:0; border-radius:10px; padding:13px;
+}
+.empty { text-align:center; padding:30px 10px; color:#75838a; }
+footer { text-align:center; color:#829097; font-size:11px; padding:20px; }
+</style>
 </head>
+
 <body>
-  <div class="app">
-    <header>
-      <div class="brand"><div class="brand-mark">↗</div><span>Meu Financeiro</span></div>
-      <div class="header-right"><div class="month-pill" id="headerMonth"></div></div>
-    </header>
+<header>
+  <h1>Meu Financeiro</h1>
+  <p>Organize suas contas e acompanhe seus gastos.</p>
+</header>
 
-    <section class="hero">
-      <div class="hero-top">Despesas previstas neste mês</div>
-      <div class="hero-value" id="heroTotal">R$ 0,00</div>
-      <div class="hero-bottom">
-        <div class="hero-stat"><span class="dot"></span><div>Já pagas<strong id="heroPaid">R$ 0,00</strong></div></div>
-        <div class="hero-stat"><span class="dot pale"></span><div>Em aberto<strong id="heroPending">R$ 0,00</strong></div></div>
-      </div>
-    </section>
+<main>
+  <section class="summary">
+    <small>Total de despesas do mês</small>
+    <div class="total" id="total">R$ 0,00</div>
+    <small id="count">0 contas cadastradas</small>
+  </section>
 
-    <section class="summary-grid" style="margin-top:16px">
-      <div class="summary-card green"><div class="summary-icon">✓</div><div class="summary-label">Contas pagas</div><div class="summary-value" id="countPaid">0</div></div>
-      <div class="summary-card red"><div class="summary-icon">!</div><div class="summary-label">Atrasadas</div><div class="summary-value" id="countOverdue">0</div></div>
-      <div class="summary-card"><div class="summary-icon">▤</div><div class="summary-label">Total de contas</div><div class="summary-value" id="countAll">0</div></div>
-    </section>
-
-    <div class="section-head">
-      <div><h2>Suas contas</h2><div class="muted" id="monthSubtitle">Organizadas por mês</div></div>
-      <button class="btn primary" id="addBtn">＋ Nova conta</button>
+  <section class="stats">
+    <div class="stat">
+      <small class="green">Total pago</small>
+      <strong class="green" id="paid">R$ 0,00</strong>
     </div>
-
-    <div class="filters" id="monthFilters"></div>
-    <div class="section-head" style="margin-top:15px;margin-bottom:12px">
-      <div class="muted" id="listCaption">Lançamentos do mês</div>
-      <div class="toolbar">
-        <select id="statusFilter" class="month-pill" aria-label="Filtrar status"><option value="all">Todas</option><option value="pending">Em aberto</option><option value="paid">Pagas</option></select>
-      </div>
+    <div class="stat">
+      <small class="orange">Falta pagar</small>
+      <strong class="orange" id="pending">R$ 0,00</strong>
     </div>
+  </section>
 
-    <div class="content-grid">
-      <section class="panel"><div class="bill-list" id="billList"></div></section>
-    </div>
+  <div class="month">
+    <button onclick="changeMonth(-1)">‹</button>
+    <strong id="monthName"></strong>
+    <button onclick="changeMonth(1)">›</button>
   </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" id="navHome">⌂ Visão geral</button>
-    <button class="nav-btn" id="navAll">▤ Todas as contas</button>
-    <button class="nav-btn" id="navBackup">⇧ Backup</button>
-  </nav>
+  <button class="primary" onclick="showForm()">
+    + Adicionar conta
+  </button>
 
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal">
-      <div class="modal-head"><h2 id="modalTitle">Adicionar conta</h2><button class="close" id="closeModal" aria-label="Fechar">×</button></div>
-      <form id="billForm">
-        <div class="field"><label for="billName">Nome da conta</label><input id="billName" maxlength="70" placeholder="Ex.: Aluguel, internet, cartão..." required></div>
-        <div class="two-col">
-          <div class="field"><label for="billAmount">Valor total (R$)</label><input id="billAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" required></div>
-          <div class="field"><label for="billDate">Vencimento</label><input id="billDate" type="date" required></div>
-        </div>
-        <div class="field"><label for="billType">Forma de pagamento</label><select id="billType"><option value="cash">À vista</option><option value="installments">Parcelado</option></select></div>
-        <div class="field hidden" id="installmentField"><label for="installmentCount">Quantidade de parcelas</label><select id="installmentCount"><option value="2">2 parcelas</option><option value="3">3 parcelas</option><option value="4">4 parcelas</option><option value="5">5 parcelas</option><option value="6">6 parcelas</option><option value="7">7 parcelas</option><option value="8">8 parcelas</option><option value="9">9 parcelas</option><option value="10">10 parcelas</option><option value="11">11 parcelas</option><option value="12">12 parcelas</option><option value="18">18 parcelas</option><option value="24">24 parcelas</option><option value="36">36 parcelas</option><option value="48">48 parcelas</option></select></div>
-        <div class="muted" id="installmentHint" style="line-height:1.5"></div>
-        <div class="modal-actions"><button type="button" class="btn ghost" id="cancelBtn">Cancelar</button><button type="submit" class="btn primary">Salvar conta</button></div>
-      </form>
+  <form id="expenseForm">
+    <h3 id="formTitle">Nova conta</h3>
+
+    <label>Nome da conta</label>
+    <input id="name" placeholder="Ex.: Aluguel, internet..." required>
+
+    <label>Valor total (R$)</label>
+    <input id="value" type="number" min="0.01"
+      step="0.01" placeholder="0,00" required>
+
+    <label>Data do primeiro vencimento</label>
+    <input id="date" type="date" required>
+
+    <label>Categoria</label>
+    <select id="category">
+      <option>Moradia</option>
+      <option>Alimentação</option>
+      <option>Transporte</option>
+      <option>Cartão de crédito</option>
+      <option>Compras</option>
+      <option>Saúde</option>
+      <option>Educação</option>
+      <option>Assinaturas</option>
+      <option>Outros</option>
+    </select>
+
+    <label>Quantidade de parcelas</label>
+    <input id="installments" type="number" min="1"
+      max="120" value="1" required>
+
+    <div class="form-buttons">
+      <button class="primary" type="submit">Salvar conta</button>
+      <button class="secondary" type="button"
+        onclick="hideForm()">Cancelar</button>
     </div>
-  </div>
+  </form>
 
-  <input type="file" id="importFile" accept="application/json" class="hidden">
+  <h3>Contas deste mês</h3>
+  <div id="list"></div>
+
+  <button class="secondary" onclick="exportData()">
+    Exportar cópia dos meus dados
+  </button>
+</main>
+
+<footer>Meu Financeiro • Seus gastos sob controle</footer>
 
 <script>
-(() => {
-  const STORAGE_KEY = "meuFinanceiro_v1";
-  const money = n => (Number(n)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-  const parseDate = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d,12); };
-  const dateKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  const monthKey = s => s.slice(0,7);
-  const monthLabel = key => { const [y,m]=key.split("-").map(Number); return new Date(y,m-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}); };
-  const today = new Date();
-  const currentMonth = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}`;
-  let bills = load();
-  let selectedMonth = currentMonth;
-  let editingId = null;
-  let showAllMonths = false;
+const KEY = "meuFinanceiroV1";
+let expenses = JSON.parse(localStorage.getItem(KEY) || "[]");
+let current = new Date();
+let editing = null;
 
-  function load(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
-  function save(){ localStorage.setItem(STORAGE_KEY,JSON.stringify(bills)); }
-  function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-  function makeId(){ return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random())); }
-  function monthBills(){ return bills.filter(b=>monthKey(b.date)===selectedMonth).sort((a,b)=>a.date.localeCompare(b.date)); }
+const money = n => n.toLocaleString("pt-BR", {
+  style:"currency", currency:"BRL"
+});
 
-  function render(){
-    document.getElementById("headerMonth").textContent=monthLabel(currentMonth);
-    const items=monthBills();
-    const total=items.reduce((s,b)=>s+b.amount,0);
-    const paid=items.filter(b=>b.paid).reduce((s,b)=>s+b.amount,0);
-    const pending=total-paid;
-    const countPaid=items.filter(b=>b.paid).length;
-    const countOverdue=items.filter(b=>!b.paid && parseDate(b.date) < new Date(today.getFullYear(),today.getMonth(),today.getDate())).length;
-    document.getElementById("heroTotal").textContent=money(total);
-    document.getElementById("heroPaid").textContent=money(paid);
-    document.getElementById("heroPending").textContent=money(pending);
-    document.getElementById("countPaid").textContent=countPaid;
-    document.getElementById("countAll").textContent=items.length;
-    document.getElementById("countOverdue").textContent=countOverdue;
-    document.getElementById("monthSubtitle").textContent=monthLabel(selectedMonth);
-    document.getElementById("listCaption").textContent=`${items.length} lançamento${items.length===1?"":"s"} em ${monthLabel(selectedMonth)}`;
-    document.getElementById("sidePaid").textContent=money(paid);
-    document.getElementById("sidePending").textContent=money(pending);
-    document.getElementById("sideCount").textContent=items.length;
-    const pct=total ? Math.round(paid/total*100) : 0;
-    document.getElementById("progressPct").textContent=pct+"%";
-    document.getElementById("progressFill").style.width=pct+"%";
-    renderMonths();
-    renderBills(items);
+const save = () => {
+  localStorage.setItem(KEY, JSON.stringify(expenses));
+};
+
+const monthKey = date => date.slice(0,7);
+
+const formatDate = date => {
+  const [y,m,d] = date.split("-");
+  return `${d}/${m}/${y}`;
+};
+
+function addMonths(date, offset) {
+  const [y,m,d] = date.split("-").map(Number);
+  const target = new Date(y, m - 1 + offset, 1);
+  const last = new Date(
+    target.getFullYear(), target.getMonth() + 1, 0
+  ).getDate();
+  target.setDate(Math.min(d,last));
+  return [
+    target.getFullYear(),
+    String(target.getMonth()+1).padStart(2,"0"),
+    String(target.getDate()).padStart(2,"0")
+  ].join("-");
+}
+
+function render() {
+  const key = current.getFullYear() + "-" +
+    String(current.getMonth()+1).padStart(2,"0");
+
+  document.getElementById("monthName").textContent =
+    current.toLocaleDateString("pt-BR", {
+      month:"long", year:"numeric"
+    });
+
+  const items = expenses
+    .filter(e => monthKey(e.date) === key)
+    .sort((a,b) => a.date.localeCompare(b.date));
+
+  const total = items.reduce((s,e) => s + e.value,0);
+  const paid = items.filter(e => e.paid)
+    .reduce((s,e) => s + e.value,0);
+  const pending = total - paid;
+
+  document.getElementById("total").textContent = money(total);
+  document.getElementById("paid").textContent = money(paid);
+  document.getElementById("pending").textContent = money(pending);
+  document.getElementById("count").textContent =
+    items.length + (items.length === 1 ?
+    " conta cadastrada" : " contas cadastradas");
+
+  const list = document.getElementById("list");
+
+  if (!items.length) {
+    list.innerHTML = '<div class="empty">Nenhuma conta neste mês.<br>Toque em Adicionar conta para começar.</div>';
+    return;
   }
 
-  function renderMonths(){
-    const keys=new Set([currentMonth,...bills.map(b=>monthKey(b.date))]);
-    const sorted=[...keys].sort();
-    const visible=showAllMonths?sorted:sorted.filter(k=>k>=currentMonth).slice(0,5);
-    if(!visible.includes(selectedMonth)) visible.push(selectedMonth);
-    document.getElementById("monthFilters").innerHTML=visible.sort().map(k=>`<button class="filter ${k===selectedMonth?"active":""}" data-month="${k}">${monthLabel(k)}</button>`).join("")+
-      `<button class="filter" id="toggleMonths">${showAllMonths?"Mostrar menos":"Mais meses"}</button>`;
-    document.querySelectorAll("[data-month]").forEach(btn=>btn.addEventListener("click",()=>{selectedMonth=btn.dataset.month;render();}));
-    document.getElementById("toggleMonths").addEventListener("click",()=>{showAllMonths=!showAllMonths;renderMonths();});
-  }
-
-  function renderBills(items){
-    const filter=document.getElementById("statusFilter").value;
-    const filtered=items.filter(b=>filter==="all"||(filter==="paid"?b.paid:!b.paid));
-    const list=document.getElementById("billList");
-    if(!filtered.length){
-      list.innerHTML=`<div class="empty"><div class="empty-icon">✦</div><strong>Nenhuma conta por aqui</strong><p>${items.length?"Não há contas com esse filtro.":"Adicione sua primeira conta para começar."}</p><button class="btn primary" onclick="document.getElementById('addBtn').click()">＋ Nova conta</button></div>`;
-      return;
-    }
-    list.innerHTML=filtered.map(b=>{
-      const date=parseDate(b.date);
-      const overdue=!b.paid && date < new Date(today.getFullYear(),today.getMonth(),today.getDate());
-      const due=date.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});
-      return `<article class="bill">
-        <div class="bill-icon">${b.installment? "▦":"▤"}</div>
-        <div class="bill-info"><div class="bill-name">${escapeHtml(b.name)}</div>
-          <div class="bill-meta">Vence em ${due}${b.installment?` · Parcela ${b.part}/${b.parts}`:" · À vista"}</div>
-          <span class="status ${b.paid?"paid":"pending"}">${b.paid?"✓ Pago":overdue?"! Atrasada":"◷ Em aberto"}</span>
+  list.innerHTML = items.map(e => `
+    <div class="item ${e.paid ? "paid" : ""}">
+      <input type="checkbox" ${e.paid ? "checked" : ""}
+        onchange="togglePaid('${e.id}')"
+        aria-label="Marcar conta como paga">
+      <div class="details">
+        <strong>${escapeHTML(e.name)}</strong>
+        <small>${escapeHTML(e.category)} • ${formatDate(e.date)}</small>
+        <small>${e.installments > 1 ?
+          "Parcela " + e.part + " de " + e.installments :
+          "À vista"}</small>
+        <div class="actions">
+          <button onclick="editExpense('${e.id}')">Editar</button>
+          <button onclick="deleteExpense('${e.id}')">Excluir</button>
         </div>
-        <div class="bill-amount">${money(b.amount)}</div>
-        <div class="bill-actions">
-          <button class="check-btn ${b.paid?"checked":""}" data-action="toggle" data-id="${b.id}" title="${b.paid?"Desmarcar pagamento":"Marcar como paga"}">${b.paid?"✓":""}</button>
-          <button class="btn small ghost" data-action="edit" data-id="${b.id}" title="Editar">✎</button>
-          <button class="btn small danger" data-action="delete" data-id="${b.id}" title="Excluir">×</button>
-        </div>
-      </article>`;
-    }).join("");
-    list.querySelectorAll("[data-action]").forEach(btn=>btn.addEventListener("click",()=>handleAction(btn.dataset.action,btn.dataset.id)));
-  }
+      </div>
+      <div class="price">${money(e.value)}</div>
+    </div>
+  `).join("");
+}
 
-  function handleAction(action,id){
-    const bill=bills.find(b=>b.id===id); if(!bill)return;
-    if(action==="toggle"){bill.paid=!bill.paid;save();render();}
-    if(action==="edit"){openModal(bill);}
-    if(action==="delete"){
-      if(confirm("Excluir esta conta?"+(bill.installment?" Esta ação remove somente esta parcela.":""))){bills=bills.filter(b=>b.id!==id);save();render();}
-    }
-  }
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
 
-  const modal=document.getElementById("modalBackdrop");
-  function openModal(bill=null){
-    editingId=bill?.id||null;
-    document.getElementById("modalTitle").textContent=bill?"Editar conta":"Adicionar conta";
-    document.getElementById("billName").value=bill?.name||"";
-    document.getElementById("billAmount").value=bill?.amount??"";
-    document.getElementById("billDate").value=bill?.date||dateKey(today);
-    document.getElementById("billType").value=bill?.installment?"installments":"cash";
-    document.getElementById("billType").disabled=!!bill;
-    document.getElementById("installmentCount").value=bill?.parts||"2";
-    document.getElementById("installmentField").classList.toggle("hidden",document.getElementById("billType").value!=="installments"||!!bill);
-    document.getElementById("installmentHint").textContent=bill?.installment?"Esta conta é uma parcela de um lançamento parcelado. A edição altera somente esta parcela.":"";
-    modal.classList.add("open");
-  }
-  function closeModal(){modal.classList.remove("open");document.getElementById("billType").disabled=false;editingId=null;}
-  document.getElementById("addBtn").addEventListener("click",()=>openModal());
-  document.getElementById("closeModal").addEventListener("click",closeModal);
-  document.getElementById("cancelBtn").addEventListener("click",closeModal);
-  modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});
-  document.getElementById("billType").addEventListener("change",e=>document.getElementById("installmentField").classList.toggle("hidden",e.target.value!=="installments"));
-
-  document.getElementById("billForm").addEventListener("submit",e=>{
-    e.preventDefault();
-    const name=document.getElementById("billName").value.trim();
-    const amount=Number(document.getElementById("billAmount").value);
-    const date=document.getElementById("billDate").value;
-    const type=document.getElementById("billType").value;
-    if(!name||!date||!Number.isFinite(amount)||amount<=0){alert("Confira o nome, o valor e o vencimento.");return;}
-    if(editingId){
-      const bill=bills.find(b=>b.id===editingId);
-      if(bill){bill.name=name;bill.amount=amount;bill.date=date;}
-    } else if(type==="installments"){
-      const count=Number(document.getElementById("installmentCount").value);
-      const cents=Math.round(amount*100);
-      const base=Math.floor(cents/count);
-      const [y,m,d]=date.split("-").map(Number);
-      for(let i=0;i<count;i++){
-        const due=new Date(y,m-1+i,d,12);
-        const lastDay=new Date(due.getFullYear(),due.getMonth()+1,0).getDate();
-        if(d>lastDay) due.setDate(lastDay);
-        bills.push({id:makeId(),name,amount:(base+(i===count-1?cents-base*count:0))/100,date:dateKey(due),paid:false,installment:true,part:i+1,parts:count});
-      }
-    } else {
-      bills.push({id:makeId(),name,amount,date,paid:false,installment:false,part:1,parts:1});
-    }
-    save();selectedMonth=monthKey(date);closeModal();document.getElementById("statusFilter").value="all";render();
-  });
-
-  document.getElementById("statusFilter").addEventListener("change",()=>renderBills(monthBills()));
-  document.getElementById("navHome").addEventListener("click",()=>{selectedMonth=currentMonth;document.getElementById("statusFilter").value="all";setNav("navHome");render();});
-  document.getElementById("navAll").addEventListener("click",()=>{showAllMonths=true;setNav("navAll");renderMonths();});
-  function setNav(id){["navHome","navAll","navBackup"].forEach(x=>document.getElementById(x).classList.toggle("active",x===id));}
-  document.getElementById("navBackup").addEventListener("click",()=>{setNav("navBackup");backupMenu();});
-  function backupMenu(){
-    const choice=prompt("Digite 1 para exportar backup ou 2 para importar um backup.");
-    if(choice==="1"){
-      const blob=new Blob([JSON.stringify(bills,null,2)],{type:"application/json"});
-      const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="backup-meu-financeiro.json";a.click();URL.revokeObjectURL(url);setNav("navHome");
-    } else if(choice==="2"){document.getElementById("importFile").click();}
-    else setNav("navHome");
-  }
-  document.getElementById("importFile").addEventListener("change",async e=>{
-    const file=e.target.files[0];if(!file)return;
-    try{
-      const data=JSON.parse(await file.text());
-      if(!Array.isArray(data)||!data.every(b=>b.name&&Number.isFinite(Number(b.amount))&&b.date))throw new Error();
-      if(confirm("Importar este backup? Os lançamentos atuais serão substituídos.")){bills=data;save();render();}
-    }catch{alert("Não foi possível importar. Confira se o arquivo é um backup válido.");}
-    e.target.value="";setNav("navHome");
-  });
-
+function changeMonth(n) {
+  current.setMonth(current.getMonth()+n);
   render();
-})();
+}
+
+function showForm() {
+  editing = null;
+  document.getElementById("expenseForm").reset();
+  document.getElementById("installments").value = 1;
+  document.getElementById("date").value =
+    new Date().toLocaleDateString("en-CA");
+  document.getElementById("formTitle").textContent = "Nova conta";
+  document.getElementById("expenseForm").style.display = "block";
+  document.getElementById("expenseForm").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+function hideForm() {
+  document.getElementById("expenseForm").style.display = "none";
+}
+
+document.getElementById("expenseForm").onsubmit = function(ev) {
+  ev.preventDefault();
+
+  const name = document.getElementById("name").value.trim();
+  const total = Math.round(
+    Number(document.getElementById("value").value) * 100
+  ) / 100;
+  const date = document.getElementById("date").value;
+  const category = document.getElementById("category").value;
+  const count = Number(document.getElementById("installments").value);
+
+  if (!name || !date || total <= 0 ||
+      !Number.isInteger(count) || count < 1 || count > 120) {
+    alert("Confira os dados informados.");
+    return;
+  }
+
+  if (editing) {
+    const old = expenses.find(e => e.id === editing);
+    if (!old) return;
+    old.name = name;
+    old.category = category;
+    old.value = total;
+    old.date = date;
+    old.paid = old.paid;
+    old.installments = count;
+    old.part = 1;
+  } else {
+    const group = crypto.randomUUID();
+    const cents = Math.round(total * 100);
+    const base = Math.floor(cents / count);
+    const remainder = cents % count;
+
+    for (let i=0; i<count; i++) {
+      expenses.push({
+        id: crypto.randomUUID(),
+        group,
+        name,
+        category,
+        date:addMonths(date,i),
+        value:(base + (i < remainder ? 1 : 0))/100,
+        paid:false,
+        installments:count,
+        part:i+1
+      });
+    }
+  }
+
+  save();
+  hideForm();
+  render();
+};
+
+function togglePaid(id) {
+  const e = expenses.find(x => x.id === id);
+  if (!e) return;
+  e.paid = !e.paid;
+  save();
+  render();
+}
+
+function deleteExpense(id) {
+  const e = expenses.find(x => x.id === id);
+  if (!e) return;
+  if (!confirm("Excluir esta parcela?")) return;
+  expenses = expenses.filter(x => x.id !== id);
+  save();
+  render();
+}
+
+function editExpense(id) {
+  const e = expenses.find(x => x.id === id);
+  if (!e) return;
+  editing = id;
+  document.getElementById("name").value = e.name;
+  document.getElementById("value").value = e.value;
+  document.getElementById("date").value = e.date;
+  document.getElementById("category").value = e.category;
+  document.getElementById("installments").value = e.installments;
+  document.getElementById("formTitle").textContent = "Editar parcela";
+  document.getElementById("expenseForm").style.display = "block";
+  document.getElementById("expenseForm").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+function exportData() {
+  const file = new Blob(
+    [JSON.stringify(expenses,null,2)],
+    {type:"application/json"}
+  );
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "backup-meu-financeiro.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+render();
 </script>
 </body>
 </html>
