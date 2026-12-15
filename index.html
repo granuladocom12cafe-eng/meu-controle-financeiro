@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142D3A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Financeiro">
+<title>Meu Financeiro</title>
+
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:#f3f5f7;
+  color:#172b36;
+  font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+}
+header {
+  background:#142d3a;
+  color:white;
+  padding:25px 20px;
+  border-radius:0 0 22px 22px;
+}
+header h1 { margin:0 0 5px; font-size:24px; }
+header p { margin:0; color:#c2d4dc; font-size:13px; }
+main { padding:16px; max-width:650px; margin:auto; }
+.summary {
+  background:#fff;
+  padding:17px;
+  border-radius:16px;
+  margin-bottom:12px;
+  box-shadow:0 2px 8px #00000008;
+}
+.summary small { color:#667780; }
+.total { font-size:28px; font-weight:750; margin:7px 0; }
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.stat { background:#fff; padding:15px; border-radius:14px; }
+.stat strong { display:block; font-size:19px; margin-top:7px; }
+.green { color:#16865a; }
+.orange { color:#c47b18; }
+.month {
+  display:flex; align-items:center; justify-content:space-between;
+  margin:22px 0 15px;
+}
+.month button {
+  background:#e3e9ed; color:#142d3a;
+  border:0; border-radius:9px; padding:9px 13px;
+}
+.primary {
+  width:100%; padding:15px; border:0;
+  border-radius:12px; background:#142d3a;
+  color:white; font-size:16px; font-weight:650;
+  margin:12px 0;
+}
+.item {
+  background:white; border-radius:14px;
+  padding:15px; margin-bottom:10px;
+  display:flex; gap:10px; align-items:center;
+}
+.item input[type=checkbox] {
+  width:22px; height:22px; accent-color:#16865a;
+}
+.details { flex:1; min-width:0; }
+.details strong { display:block; }
+.details small { color:#75838a; display:block; margin-top:5px; }
+.price { text-align:right; font-weight:700; white-space:nowrap; }
+.paid { opacity:.58; }
+.paid .details strong { text-decoration:line-through; }
+.actions { display:flex; gap:5px; margin-top:7px; }
+.actions button {
+  border:0; background:#edf1f3; padding:6px 9px;
+  border-radius:7px; color:#344a55;
+}
+form {
+  background:white; padding:18px; border-radius:16px;
+  display:none; margin-bottom:15px;
+}
+form h3 { margin-top:0; }
+label { display:block; font-size:13px; margin:12px 0 5px; }
+input, select {
+  width:100%; padding:12px; border:1px solid #dce2e6;
+  border-radius:9px; font-size:16px; background:white;
+}
+.form-buttons { display:flex; gap:8px; }
+.form-buttons button { flex:1; }
+.secondary {
+  background:#e9eef1; color:#142d3a;
+  border:0; border-radius:10px; padding:13px;
+}
+.empty { text-align:center; padding:30px 10px; color:#75838a; }
+footer { text-align:center; color:#829097; font-size:11px; padding:20px; }
+</style>
+</head>
+
+<body>
+<header>
+  <h1>Meu Financeiro</h1>
+  <p>Organize suas contas e acompanhe seus gastos.</p>
+</header>
+
+<main>
+  <section class="summary">
+    <small>Total de despesas do mês</small>
+    <div class="total" id="total">R$ 0,00</div>
+    <small id="count">0 contas cadastradas</small>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <small class="green">Total pago</small>
+      <strong class="green" id="paid">R$ 0,00</strong>
+    </div>
+    <div class="stat">
+      <small class="orange">Falta pagar</small>
+      <strong class="orange" id="pending">R$ 0,00</strong>
+    </div>
+  </section>
+
+  <div class="month">
+    <button onclick="changeMonth(-1)">‹</button>
+    <strong id="monthName"></strong>
+    <button onclick="changeMonth(1)">›</button>
+  </div>
+
+  <button class="primary" onclick="showForm()">
+    + Adicionar conta
+  </button>
+
+  <form id="expenseForm">
+    <h3 id="formTitle">Nova conta</h3>
+
+    <label>Nome da conta</label>
+    <input id="name" placeholder="Ex.: Aluguel, internet..." required>
+
+    <label>Valor total (R$)</label>
+    <input id="value" type="number" min="0.01"
+      step="0.01" placeholder="0,00" required>
+
+    <label>Data do primeiro vencimento</label>
+    <input id="date" type="date" required>
+
+    <label>Categoria</label>
+    <select id="category">
+      <option>Moradia</option>
+      <option>Alimentação</option>
+      <option>Transporte</option>
+      <option>Cartão de crédito</option>
+      <option>Compras</option>
+      <option>Saúde</option>
+      <option>Educação</option>
+      <option>Assinaturas</option>
+      <option>Outros</option>
+    </select>
+
+    <label>Quantidade de parcelas</label>
+    <input id="installments" type="number" min="1"
+      max="120" value="1" required>
+
+    <div class="form-buttons">
+      <button class="primary" type="submit">Salvar conta</button>
+      <button class="secondary" type="button"
+        onclick="hideForm()">Cancelar</button>
+    </div>
+  </form>
+
+  <h3>Contas deste mês</h3>
+  <div id="list"></div>
+
+  <button class="secondary" onclick="exportData()">
+    Exportar cópia dos meus dados
+  </button>
+</main>
+
+<footer>Meu Financeiro • Seus gastos sob controle</footer>
+
+<script>
+const KEY = "meuFinanceiroV1";
+let expenses = JSON.parse(localStorage.getItem(KEY) || "[]");
+let current = new Date();
+let editing = null;
+
+const money = n => n.toLocaleString("pt-BR", {
+  style:"currency", currency:"BRL"
+});
+
+const save = () => {
+  localStorage.setItem(KEY, JSON.stringify(expenses));
+};
+
+const monthKey = date => date.slice(0,7);
+
+const formatDate = date => {
+  const [y,m,d] = date.split("-");
+  return `${d}/${m}/${y}`;
+};
+
+function addMonths(date, offset) {
+  const [y,m,d] = date.split("-").map(Number);
+  const target = new Date(y, m - 1 + offset, 1);
+  const last = new Date(
+    target.getFullYear(), target.getMonth() + 1, 0
+  ).getDate();
+  target.setDate(Math.min(d,last));
+  return [
+    target.getFullYear(),
+    String(target.getMonth()+1).padStart(2,"0"),
+    String(target.getDate()).padStart(2,"0")
+  ].join("-");
+}
+
+function render() {
+  const key = current.getFullYear() + "-" +
+    String(current.getMonth()+1).padStart(2,"0");
+
+  document.getElementById("monthName").textContent =
+    current.toLocaleDateString("pt-BR", {
+      month:"long", year:"numeric"
+    });
+
+  const items = expenses
+    .filter(e => monthKey(e.date) === key)
+    .sort((a,b) => a.date.localeCompare(b.date));
+
+  const total = items.reduce((s,e) => s + e.value,0);
+  const paid = items.filter(e => e.paid)
+    .reduce((s,e) => s + e.value,0);
+  const pending = total - paid;
+
+  document.getElementById("total").textContent = money(total);
+  document.getElementById("paid").textContent = money(paid);
+  document.getElementById("pending").textContent = money(pending);
+  document.getElementById("count").textContent =
+    items.length + (items.length === 1 ?
+    " conta cadastrada" : " contas cadastradas");
+
+  const list = document.getElementById("list");
+
+  if (!items.length) {
+    list.innerHTML = '<div class="empty">Nenhuma conta neste mês.<br>Toque em Adicionar conta para começar.</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(e => `
+    <div class="item ${e.paid ? "paid" : ""}">
+      <input type="checkbox" ${e.paid ? "checked" : ""}
+        onchange="togglePaid('${e.id}')"
+        aria-label="Marcar conta como paga">
+      <div class="details">
+        <strong>${escapeHTML(e.name)}</strong>
+        <small>${escapeHTML(e.category)} • ${formatDate(e.date)}</small>
+        <small>${e.installments > 1 ?
+          "Parcela " + e.part + " de " + e.installments :
+          "À vista"}</small>
+        <div class="actions">
+          <button onclick="editExpense('${e.id}')">Editar</button>
+          <button onclick="deleteExpense('${e.id}')">Excluir</button>
+        </div>
+      </div>
+      <div class="price">${money(e.value)}</div>
+    </div>
+  `).join("");
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+function changeMonth(n) {
+  current.setMonth(current.getMonth()+n);
+  render();
+}
+
+function showForm() {
+  editing = null;
+  document.getElementById("expenseForm").reset();
+  document.getElementById("installments").value = 1;
+  document.getElementById("date").value =
+    new Date().toLocaleDateString("en-CA");
+  document.getElementById("formTitle").textContent = "Nova conta";
+  document.getElementById("expenseForm").style.display = "block";
+  document.getElementById("expenseForm").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+function hideForm() {
+  document.getElementById("expenseForm").style.display = "none";
+}
+
+document.getElementById("expenseForm").onsubmit = function(ev) {
+  ev.preventDefault();
+
+  const name = document.getElementById("name").value.trim();
+  const total = Math.round(
+    Number(document.getElementById("value").value) * 100
+  ) / 100;
+  const date = document.getElementById("date").value;
+  const category = document.getElementById("category").value;
+  const count = Number(document.getElementById("installments").value);
+
+  if (!name || !date || total <= 0 ||
+      !Number.isInteger(count) || count < 1 || count > 120) {
+    alert("Confira os dados informados.");
+    return;
+  }
+
+  if (editing) {
+    const old = expenses.find(e => e.id === editing);
+    if (!old) return;
+    old.name = name;
+    old.category = category;
+    old.value = total;
+    old.date = date;
+    old.paid = old.paid;
+    old.installments = count;
+    old.part = 1;
+  } else {
+    const group = crypto.randomUUID();
+    const cents = Math.round(total * 100);
+    const base = Math.floor(cents / count);
+    const remainder = cents % count;
+
+    for (let i=0; i<count; i++) {
+      expenses.push({
+        id: crypto.randomUUID(),
+        group,
+        name,
+        category,
+        date:addMonths(date,i),
+        value:(base + (i < remainder ? 1 : 0))/100,
+        paid:false,
+        installments:count,
+        part:i+1
+      });
+    }
+  }
+
+  save();
+  hideForm();
+  render();
+};
+
+function togglePaid(id) {
+  const e = expenses.find(x => x.id === id);
+  if (!e) return;
+  e.paid = !e.paid;
+  save();
+  render();
+}
+
+function deleteExpense(id) {
+  const e = expenses.find(x => x.id === id);
+  if (!e) return;
+  if (!confirm("Excluir esta parcela?")) return;
+  expenses = expenses.filter(x => x.id !== id);
+  save();
+  render();
+}
+
+function editExpense(id) {
+  const e = expenses.find(x => x.id === id);
+  if (!e) return;
+  editing = id;
+  document.getElementById("name").value = e.name;
+  document.getElementById("value").value = e.value;
+  document.getElementById("date").value = e.date;
+  document.getElementById("category").value = e.category;
+  document.getElementById("installments").value = e.installments;
+  document.getElementById("formTitle").textContent = "Editar parcela";
+  document.getElementById("expenseForm").style.display = "block";
+  document.getElementById("expenseForm").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+function exportData() {
+  const file = new Blob(
+    [JSON.stringify(expenses,null,2)],
+    {type:"application/json"}
+  );
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "backup-meu-financeiro.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
